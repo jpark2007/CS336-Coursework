@@ -43,7 +43,7 @@ def train_encode(str, vocab_size, special_tokens):
     
     #create vocab dict
     for a in range(256):
-        vocab[a] = bytes([i])
+        vocab[a] = bytes([a])
     
     for i, tok in enumerate(special_tokens):
         vocab[256+i] =tok.encode("utf-8")
@@ -56,7 +56,7 @@ def train_encode(str, vocab_size, special_tokens):
             counts = get_stats(byte_pretokens[i], counts)
             
         #find toppair of most occurances being together
-        toppair = max(counts, key=counts.get)
+        toppair = max(counts, key=lambda p: (counts[p], vocab[p[0]], vocab[p[1]]))
         idx = 256 + len(special_tokens) + j
         
         
@@ -65,7 +65,7 @@ def train_encode(str, vocab_size, special_tokens):
         
         vocab[idx] = el1 + el2
         #add toppair to the merges
-        merges.append(toppair)
+        merges.append((el1,el2))
         
         #merge the pretokens so that your bytes are actually merged together (hence the BPE)
         for k in range(len(byte_pretokens)):
@@ -76,4 +76,5 @@ def train_encode(str, vocab_size, special_tokens):
 def main():
     print(train_encode("data/sampletext.txt", 290, ["</endoftext>"]))
     print(merge([1, 1, 2, 2, 3,5,6,7,8,], 10, (1,1)))
-main()
+
+
